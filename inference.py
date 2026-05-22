@@ -7,6 +7,8 @@ from glob import glob
 import torch, face_detection
 from models import Wav2Lip
 import platform
+import time
+
 
 parser = argparse.ArgumentParser(description='Inference code to lip-sync videos in the wild using Wav2Lip models')
 
@@ -110,9 +112,13 @@ def datagen(frames, mels):
 
 	if args.box[0] == -1:
 		if not args.static:
+			start = time.time()
 			face_det_results = face_detect(frames) # BGR2RGB for CNN face detection
+			print("⏱ Face detection time:", round(time.time() - start, 2), "seconds")
 		else:
+			start = time.time()
 			face_det_results = face_detect([frames[0]])
+			print("⏱ Static image face detection time:", round(time.time() - start, 2), "seconds")
 	else:
 		print('Using the specified bounding box instead of face detection...')
 		y1, y2, x1, x2 = args.box
@@ -183,8 +189,12 @@ def main():
 		raise ValueError('--face argument must be a valid path to video/image file')
 
 	elif args.face.split('.')[1] in ['jpg', 'png', 'jpeg']:
-		full_frames = [cv2.imread(args.face)]
+		frame = cv2.imread(args.face)
+		if args.resize_factor > 1:
+			frame = cv2.resize(frame, (frame.shape[1] // args.resize_factor, frame.shape[0] // args.resize_factor))
+		full_frames = [frame]
 		fps = args.fps
+
 
 	else:
 		video_stream = cv2.VideoCapture(args.face)
@@ -260,7 +270,10 @@ def main():
 		mel_batch = torch.FloatTensor(np.transpose(mel_batch, (0, 3, 1, 2))).to(device)
 
 		with torch.no_grad():
+			start = time.time()
 			pred = model(mel_batch, img_batch)
+			print(f"⏱ Model inference time for batch {i}: {round(time.time() - start, 2)} seconds")
+
 
 		pred = pred.cpu().numpy().transpose(0, 2, 3, 1) * 255.
 		

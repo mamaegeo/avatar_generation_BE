@@ -1,0 +1,50 @@
+# Use older CUDA + Ubuntu + Python base for compatibility
+FROM nvcr.io/nvidia/cuda:10.1-cudnn7-runtime-ubuntu18.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+RUN apt-get update && apt-get install -y \
+    python3-dev \
+    python3-pip \
+    python3-setuptools \
+    python3-wheel \
+    libjpeg-dev \
+    zlib1g-dev \
+    libpng-dev \
+    libtiff-dev \
+    libfreetype6-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+
+# Install Python and system deps
+RUN apt-get update && apt-get install -y \
+    python3.6 python3.6-dev python3-pip git wget ffmpeg libsm6 libxext6 libxrender-dev libglib2.0-0 \
+    build-essential cmake pkg-config && \
+    rm -rf /var/lib/apt/lists/*
+
+# Set Python 3.6 as default
+RUN ln -s /usr/bin/python3.6 /usr/bin/python && \
+    ln -s /usr/bin/pip3 /usr/bin/pip
+
+WORKDIR /app
+
+# Copy files
+COPY . /app/Wav2Lip/
+
+
+
+# Install OpenCV (old versions still available for Python 3.6)
+RUN pip install opencv-contrib-python==4.1.0.25 opencv-python==4.1.0.25
+
+# Install rest of the dependencies
+RUN pip install \
+    librosa==0.7.0 \
+    numpy==1.17.1 \
+    torch==1.1.0 \
+    torchvision==0.3.0 \
+    tqdm==4.45.0 \
+    numba==0.48
+
+WORKDIR /app/Wav2Lip
+CMD ["python", "inference_realtime.py"]

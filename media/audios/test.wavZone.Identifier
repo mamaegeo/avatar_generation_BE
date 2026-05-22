@@ -1,0 +1,4 @@
+[ZoneTransfer]
+ZoneId=3
+ReferrerUrl=https://cloudconvert.com/
+HostUrl=https://eu-central.storage.cloudconvert.com/tasks/86331098-b0c4-4d36-8bff-c39625e05bd3/test.wav?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Content-Sha256=UNSIGNED-PAYLOAD&X-Amz-Credential=cloudconvert-production%2F20250422%2Ffra%2Fs3%2Faws4_request&X-Amz-Date=20250422T034503Z&X-Amz-Expires=86400&X-Amz-Signature=f60d3421899be75b3fc8763ec4681dc57eff8d972a78838dd844e396c81420a0&X-Amz-SignedHeaders=host&response-content-disposition=attachment%3B%20filename%3D%22test.wav%22&response-content-type=audio%2Fwav&x-id=GetObject
